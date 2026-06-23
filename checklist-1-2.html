@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>시범운행 체크리스트 6/23~6/28</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F5FF;
+    --surface: #FFFFFF;
+    --primary: #6B5CE7;
+    --primary-light: #EDE9FF;
+    --accent: #FF6B9D;
+    --accent2: #43C6AC;
+    --accent3: #F9A825;
+    --accent4: #EF5350;
+    --text: #1A1A2E;
+    --muted: #8B8BA7;
+    --border: #E8E6F0;
+    --check: #6B5CE7;
+    --shadow: 0 2px 16px rgba(107,92,231,0.10);
+  }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 28px 20px 22px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(107,92,231,0.25);
+  }
+  header h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.3px; }
+  header p { font-size: 0.8rem; opacity: 0.8; margin-top: 4px; }
+
+  .tabs {
+    display: flex;
+    overflow-x: auto;
+    background: #fff;
+    border-bottom: 2px solid var(--border);
+    position: sticky;
+    top: 83px;
+    z-index: 90;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 1;
+    min-width: 80px;
+    padding: 12px 8px 10px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--muted);
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .tab.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+  }
+  .tab .tab-icon { font-size: 1.1rem; display: block; margin-bottom: 2px; }
+
+  .panel { display: none; padding: 16px 14px; }
+  .panel.active { display: block; }
+
+  /* Section header */
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .section-title .icon { font-size: 1.4rem; }
+  .section-title .desc { font-size: 0.72rem; font-weight: 400; opacity: 0.88; margin-top: 2px; }
+
+  .bg1 { background: linear-gradient(135deg, #6B5CE7, #9B8AF4); }
+  .bg2 { background: linear-gradient(135deg, #FF6B9D, #FF9CC2); }
+  .bg3 { background: linear-gradient(135deg, #43C6AC, #56D8C0); }
+  .bg4 { background: linear-gradient(135deg, #EF5350, #FF8A80); }
+
+  /* Date row tabs */
+  .date-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    margin-bottom: 14px;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .date-tabs::-webkit-scrollbar { display: none; }
+  .date-tab {
+    flex-shrink: 0;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid var(--border);
+    background: #fff;
+    color: var(--muted);
+    transition: all 0.15s;
+  }
+  .date-tab.active-date {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  /* Member list */
+  .member-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .member-row {
+    display: flex;
+    align-items: center;
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+    gap: 12px;
+    transition: opacity 0.2s;
+  }
+  .member-row.checked { opacity: 0.6; }
+
+  .avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .member-info { flex: 1; min-width: 0; }
+  .member-name { font-size: 0.88rem; font-weight: 600; }
+  .member-role { font-size: 0.68rem; color: var(--muted); margin-top: 1px; }
+
+  .check-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2.5px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .check-btn.done {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  /* Progress */
+  .progress-wrap {
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .progress-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .progress-bar-bg {
+    background: var(--border);
+    border-radius: 99px;
+    height: 8px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    border-radius: 99px;
+    background: var(--primary);
+    transition: width 0.3s;
+  }
+
+  /* Penalty tag */
+  .penalty-tag {
+    font-size: 0.65rem;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-weight: 700;
+    margin-left: 6px;
+  }
+  .p1 { background: #EDE9FF; color: var(--primary); }
+  .p2 { background: #FFE9EF; color: var(--accent); }
+
+  /* Summary panel */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+  .stat-num { font-size: 1.8rem; font-weight: 700; color: var(--primary); }
+  .stat-label { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+  .reset-btn {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    border: 2px dashed var(--border);
+    background: transparent;
+    border-radius: 12px;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 16px;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .reset-btn:hover { border-color: var(--accent4); color: var(--accent4); }
+
+  /* Penalty indicator row */
+  .penalty-member {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 6px;
+    box-shadow: var(--shadow);
+    font-size: 0.82rem;
+  }
+  .penalty-amount { font-weight: 700; color: var(--accent4); font-size: 0.78rem; }
+
+  .empty-msg {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    padding: 30px 0;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📢 시범운행 체크리스트</h1>
+  <p>6/23 (월) ~ 6/28 (토) · 부장: 노혜정</p>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab(0)"><span class="tab-icon">🌅</span>기상·새벽말씀</button>
+  <button class="tab" onclick="switchTab(1)"><span class="tab-icon">🙏</span>감사나눔</button>
+  <button class="tab" onclick="switchTab(2)"><span class="tab-icon">⛪</span>예배말씀</button>
+  <button class="tab" onclick="switchTab(3)"><span class="tab-icon">🌙</span>기도회</button>
+  <button class="tab" onclick="switchTab(4)"><span class="tab-icon">📊</span>현황</button>
+</div>
+
+<div id="panel0" class="panel active">
+  <div class="section-title bg1">
+    <span class="icon">🌅</span>
+    <div>
+      <div>①  매일 7시 기상 + 새벽말씀 선포</div>
+      <div class="desc">월~금 오전 9시까지 체크 · 미완료 시 1만원</div>
+    </div>
+  </div>
+  <div class="date-tabs" id="dateTabs0"></div>
+  <div class="progress-wrap">
+    <div class="progress-top">
+      <span id="prog0-label">오늘 진행률</span>
+      <span id="prog0-val">0 / 15</span>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-bar" id="prog0-bar" style="width:0%"></div></div>
+  </div>
+  <div class="member-list" id="list0"></div>
+</div>
+
+<div id="panel1" class="panel">
+  <div class="section-title bg2">
+    <span class="icon">🙏</span>
+    <div>
+      <div>②  감사 나눔 (주 2회)</div>
+      <div class="desc">이번 주 2회 작성 확인 · 미완료 시 2만원</div>
+    </div>
+  </div>
+  <div class="date-tabs" id="dateTabs1"></div>
+  <div class="progress-wrap">
+    <div class="progress-top">
+      <span>오늘 진행률</span>
+      <span id="prog1-val">0 / 15</span>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-bar" id="prog1-bar" style="width:0%;background:#FF6B9D"></div></div>
+  </div>
+  <div class="member-list" id="list1"></div>
+</div>
+
+<div id="panel2" class="panel">
+  <div class="section-title bg3">
+    <span class="icon">⛪</span>
+    <div>
+      <div>③  예배 말씀 정리</div>
+      <div class="desc">금요예배 (토요일까지) · 주일예배 (월요일까지)</div>
+    </div>
+  </div>
+  <div class="date-tabs" id="dateTabs2"></div>
+  <div class="progress-wrap">
+    <div class="progress-top">
+      <span>진행률</span>
+      <span id="prog2-val">0 / 15</span>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-bar" id="prog2-bar" style="width:0%;background:#43C6AC"></div></div>
+  </div>
+  <div class="member-list" id="list2"></div>
+</div>
+
+<div id="panel3" class="panel">
+  <div class="section-title bg4">
+    <span class="icon">🌙</span>
+    <div>
+      <div>④  저녁 9시 기도회 참석</div>
+      <div class="desc">월·화·수·목 운영</div>
+    </div>
+  </div>
+  <div class="date-tabs" id="dateTabs3"></div>
+  <div class="progress-wrap">
+    <div class="progress-top">
+      <span>오늘 진행률</span>
+      <span id="prog3-val">0 / 15</span>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-bar" id="prog3-bar" style="width:0%;background:#EF5350"></div></div>
+  </div>
+  <div class="member-list" id="list3"></div>
+</div>
+
+<div id="panel4" class="panel">
+  <div class="section-title" style="background:linear-gradient(135deg,#1A1A2E,#3D3D6B)">
+    <span class="icon">📊</span>
+    <div><div>전체 현황 요약</div><div class="desc">6/23~6/28 누적 기준</div></div>
+  </div>
+  <div class="summary-grid" id="summaryGrid"></div>
+  <div style="font-weight:700;font-size:0.85rem;margin-bottom:10px;color:var(--text)">⚠️ 벌금 발생 현황</div>
+  <div id="penaltyList"></div>
+  <button class="reset-btn" onclick="resetAll()">🗑 전체 초기화</button>
+</div>
+
+<script>
+const MEMBERS = [
+  "노혜정","소연이","강승주","김지연","김경미",
+  "김태희","김현정","송창희","유주영","이은미",
+  "장현진","정선희","정성일","정선이"
+];
+
+const ROLES = {
+  "노혜정": "부장",
+  "소연이": "부부장",
+  "김태희": "1팀 팀장"
+};
+
+// Panel 0: 월~금 (6/23~6/27)
+// Panel 1: 2회 선택 – 월~토 (6/23~6/28)  
+// Panel 2: 금요예배(6/27), 주일예배(6/28)
+// Panel 3: 월화수목 (6/23~6/26)
+
+const PANEL_DATES = [
+  [ // 기상·새벽말씀 월~금
+    {label:"월 6/23", key:"0623"}, {label:"화 6/24", key:"0624"},
+    {label:"수 6/25", key:"0625"}, {label:"목 6/26", key:"0626"},
+    {label:"금 6/27", key:"0627"}
+  ],
+  [ // 감사나눔 월~토
+    {label:"월 6/23", key:"0623"}, {label:"화 6/24", key:"0624"},
+    {label:"수 6/25", key:"0625"}, {label:"목 6/26", key:"0626"},
+    {label:"금 6/27", key:"0627"}, {label:"토 6/28", key:"0628"}
+  ],
+  [ // 예배
+    {label:"금요예배 6/27", key:"friday"}, {label:"주일예배 6/28", key:"sunday"}
+  ],
+  [ // 기도회 월~목
+    {label:"월 6/23", key:"0623"}, {label:"화 6/24", key:"0624"},
+    {label:"수 6/25", key:"0625"}, {label:"목 6/26", key:"0626"}
+  ]
+];
+
+const PANEL_COLORS = ["#6B5CE7","#FF6B9D","#43C6AC","#EF5350"];
+
+const AVATAR_COLORS = [
+  "#6B5CE7","#FF6B9D","#43C6AC","#F9A825","#EF5350",
+  "#00BCD4","#8BC34A","#FF7043","#9C27B0","#3F51B5",
+  "#009688","#FF5722","#607D8B","#795548"
+];
+
+let state = {}; // state[panelIdx][dateKey][memberName] = bool
+let activeDateIdx = [0,0,0,0];
+let activeTab = 0;
+
+function stateKey(p, d, m) { return `p${p}_d${d}_m${m}`; }
+
+function loadState() {
+  MEMBERS.forEach((m,mi) => {
+    PANEL_DATES.forEach((dates, pi) => {
+      dates.forEach(({key}) => {
+        const k = stateKey(pi, key, m);
+        const v = localStorage.getItem(k);
+        if (!state[pi]) state[pi] = {};
+        if (!state[pi][key]) state[pi][key] = {};
+        state[pi][key][m] = v === "1";
+      });
+    });
+  });
+}
+
+function saveState(pi, dateKey, member, val) {
+  if (!state[pi]) state[pi] = {};
+  if (!state[pi][dateKey]) state[pi][dateKey] = {};
+  state[pi][dateKey][member] = val;
+  localStorage.setItem(stateKey(pi, dateKey, member), val ? "1" : "0");
+}
+
+function toggle(pi, dateKey, member) {
+  const cur = state[pi]?.[dateKey]?.[member] || false;
+  saveState(pi, dateKey, member, !cur);
+  renderList(pi);
+  renderProgress(pi);
+  if (activeTab === 4) renderSummary();
+}
+
+function getCheckedCount(pi, dateKey) {
+  return MEMBERS.filter(m => state[pi]?.[dateKey]?.[m]).length;
+}
+
+function renderDateTabs(pi) {
+  const wrap = document.getElementById(`dateTabs${pi}`);
+  wrap.innerHTML = "";
+  PANEL_DATES[pi].forEach(({label, key}, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "date-tab" + (idx === activeDateIdx[pi] ? " active-date" : "");
+    btn.textContent = label;
+    btn.onclick = () => { activeDateIdx[pi] = idx; renderDateTabs(pi); renderList(pi); renderProgress(pi); };
+    wrap.appendChild(btn);
+  });
+}
+
+function renderList(pi) {
+  const dateKey = PANEL_DATES[pi][activeDateIdx[pi]].key;
+  const wrap = document.getElementById(`list${pi}`);
+  wrap.innerHTML = "";
+  MEMBERS.forEach((m, mi) => {
+    const checked = state[pi]?.[dateKey]?.[m] || false;
+    const row = document.createElement("div");
+    row.className = "member-row" + (checked ? " checked" : "");
+
+    const av = document.createElement("div");
+    av.className = "avatar";
+    av.style.background = AVATAR_COLORS[mi % AVATAR_COLORS.length];
+    av.textContent = m[0];
+
+    const info = document.createElement("div");
+    info.className = "member-info";
+    const nameDiv = document.createElement("div");
+    nameDiv.className = "member-name";
+    nameDiv.textContent = m;
+    if (ROLES[m]) {
+      const tag = document.createElement("span");
+      tag.className = "penalty-tag p1";
+      tag.textContent = ROLES[m];
+      nameDiv.appendChild(tag);
+    }
+    info.appendChild(nameDiv);
+
+    const btn = document.createElement("button");
+    btn.className = "check-btn" + (checked ? " done" : "");
+    btn.textContent = checked ? "✓" : "";
+    btn.onclick = () => toggle(pi, dateKey, m);
+
+    row.appendChild(av);
+    row.appendChild(info);
+    row.appendChild(btn);
+    wrap.appendChild(row);
+  });
+}
+
+function renderProgress(pi) {
+  const dateKey = PANEL_DATES[pi][activeDateIdx[pi]].key;
+  const cnt = getCheckedCount(pi, dateKey);
+  const total = MEMBERS.length;
+  const pct = Math.round(cnt / total * 100);
+  const valEl = document.getElementById(`prog${pi}-val`);
+  const barEl = document.getElementById(`prog${pi}-bar`);
+  if (valEl) valEl.textContent = `${cnt} / ${total}`;
+  if (barEl) barEl.style.width = pct + "%";
+}
+
+function renderSummary() {
+  // Count total checks across all panels
+  let totals = [0,0,0,0];
+  PANEL_DATES.forEach((dates, pi) => {
+    dates.forEach(({key}) => {
+      totals[pi] += getCheckedCount(pi, key);
+    });
+  });
+  const maxChecks = [
+    MEMBERS.length * PANEL_DATES[0].length,
+    MEMBERS.length * PANEL_DATES[1].length,
+    MEMBERS.length * PANEL_DATES[2].length,
+    MEMBERS.length * PANEL_DATES[3].length,
+  ];
+
+  const grid = document.getElementById("summaryGrid");
+  const labels = ["기상·새벽말씀","감사나눔","예배말씀","기도회"];
+  const icons = ["🌅","🙏","⛪","🌙"];
+  grid.innerHTML = "";
+  labels.forEach((l, i) => {
+    const card = document.createElement("div");
+    card.className = "stat-card";
+    card.innerHTML = `<div style="font-size:1.5rem">${icons[i]}</div>
+      <div class="stat-num" style="color:${PANEL_COLORS[i]}">${totals[i]}</div>
+      <div class="stat-label">${l}<br><small>/ ${maxChecks[i]} 가능</small></div>`;
+    grid.appendChild(card);
+  });
+
+  // Penalty: panel 0 penalty if any date not checked (1만원)
+  // panel 1 penalty if member checked < 2 times total (2만원)
+  // Simplified: show missed counts
+  const penaltyList = document.getElementById("penaltyList");
+  penaltyList.innerHTML = "";
+
+  // Panel 0: miss any weekday
+  const p0misses = {};
+  PANEL_DATES[0].forEach(({key}) => {
+    MEMBERS.forEach(m => {
+      if (!state[0]?.[key]?.[m]) {
+        p0misses[m] = (p0misses[m] || 0) + 1;
+      }
+    });
+  });
+
+  // Panel 1: check < 2
+  const p1counts = {};
+  PANEL_DATES[1].forEach(({key}) => {
+    MEMBERS.forEach(m => {
+      if (state[1]?.[key]?.[m]) {
+        p1counts[m] = (p1counts[m] || 0) + 1;
+      }
+    });
+  });
+
+  let hasPenalty = false;
+  MEMBERS.forEach((m,mi) => {
+    const miss0 = p0misses[m] || 0;
+    const count1 = p1counts[m] || 0;
+    let penalty = 0;
+    let desc = [];
+    if (miss0 > 0) { penalty += miss0 * 10000; desc.push(`기상·말씀 ${miss0}회 미완료`); }
+    if (count1 < 2) { penalty += 20000; desc.push(`감사나눔 ${count1}/2회`); }
+    if (penalty > 0) {
+      hasPenalty = true;
+      const row = document.createElement("div");
+      row.className = "penalty-member";
+      const av = document.createElement("div");
+      av.style.cssText = `width:28px;height:28px;border-radius:50%;background:${AVATAR_COLORS[mi]};display:flex;align-items:center;justify-content:center;color:#fff;font-size:0.7rem;font-weight:700;flex-shrink:0;`;
+      av.textContent = m[0];
+      row.innerHTML = ``;
+      row.appendChild(av);
+      const info = document.createElement("div");
+      info.style.cssText = "flex:1;margin-left:10px;";
+      info.innerHTML = `<div style="font-weight:600;font-size:0.82rem">${m}</div><div style="font-size:0.68rem;color:var(--muted)">${desc.join(" / ")}</div>`;
+      const amt = document.createElement("div");
+      amt.className = "penalty-amount";
+      amt.textContent = penalty.toLocaleString() + "원";
+      row.appendChild(info);
+      row.appendChild(amt);
+      penaltyList.appendChild(row);
+    }
+  });
+
+  if (!hasPenalty) {
+    penaltyList.innerHTML = `<div class="empty-msg">🎉 현재 벌금 없음!</div>`;
+  }
+}
+
+function switchTab(idx) {
+  activeTab = idx;
+  document.querySelectorAll(".tab").forEach((t,i) => t.classList.toggle("active", i===idx));
+  document.querySelectorAll(".panel").forEach((p,i) => p.classList.toggle("active", i===idx));
+  if (idx === 4) renderSummary();
+}
+
+function resetAll() {
+  if (!confirm("전체 체크 내용을 초기화할까요?")) return;
+  localStorage.clear();
+  state = {};
+  loadState();
+  [0,1,2,3].forEach(pi => { renderList(pi); renderProgress(pi); });
+  renderSummary();
+}
+
+// Init
+loadState();
+[0,1,2,3].forEach(pi => {
+  renderDateTabs(pi);
+  renderList(pi);
+  renderProgress(pi);
+});
+</script>
+</body>
+</html>
